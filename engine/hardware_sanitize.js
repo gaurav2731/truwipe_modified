@@ -3,7 +3,7 @@
  * Implements hardware-level sanitization (NIST 800-88 Purge) for SSDs and NVMe
  */
 
-const { exec } = require('util').promisify(require('child_process'));
+const exec = require('util').promisify(require('child_process').exec);
 const os = require('os');
 
 class HardwareSanitizer {

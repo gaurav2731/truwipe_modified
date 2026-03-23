@@ -27,38 +27,40 @@ const db = new sqlite3.Database(DB_PATH, (err) => {
   } else {
     console.log('Connected to SQLite database');
     
-    // Create tables if they don't exist
-    db.run(`CREATE TABLE IF NOT EXISTS users (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      username TEXT UNIQUE NOT NULL,
-      password_hash TEXT NOT NULL,
-      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    )`);
-    
-    db.run(`CREATE TABLE IF NOT EXISTS devices (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      name TEXT NOT NULL,
-      ip_address TEXT NOT NULL,
-      mac_address TEXT,
-      status TEXT DEFAULT 'offline',
-      last_seen DATETIME DEFAULT CURRENT_TIMESTAMP,
-      registered_at DATETIME DEFAULT CURRENT_TIMESTAMP
-    )`);
-    
-    db.run(`CREATE TABLE IF NOT EXISTS wipe_jobs (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      device_id INTEGER NOT NULL,
-      method TEXT NOT NULL,
-      status TEXT DEFAULT 'pending',
-      started_at DATETIME,
-      completed_at DATETIME,
-      result TEXT,
-      FOREIGN KEY (device_id) REFERENCES devices (id)
-    )`);
-    
-    // Create default admin user if not exists
-    const defaultPassword = bcrypt.hashSync('admin123', 10);
-    db.run(`INSERT OR IGNORE INTO users (username, password_hash) VALUES ('admin', ?)`, [defaultPassword]);
+    db.serialize(() => {
+      // Create tables if they don't exist
+      db.run(`CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT UNIQUE NOT NULL,
+        password_hash TEXT NOT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      )`);
+      
+      db.run(`CREATE TABLE IF NOT EXISTS devices (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        ip_address TEXT NOT NULL,
+        mac_address TEXT,
+        status TEXT DEFAULT 'offline',
+        last_seen DATETIME DEFAULT CURRENT_TIMESTAMP,
+        registered_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      )`);
+      
+      db.run(`CREATE TABLE IF NOT EXISTS wipe_jobs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        device_id INTEGER NOT NULL,
+        method TEXT NOT NULL,
+        status TEXT DEFAULT 'pending',
+        started_at DATETIME,
+        completed_at DATETIME,
+        result TEXT,
+        FOREIGN KEY (device_id) REFERENCES devices (id)
+      )`);
+      
+      // Create default admin user if not exists
+      const defaultPassword = bcrypt.hashSync('admin123', 10);
+      db.run(`INSERT OR IGNORE INTO users (username, password_hash) VALUES ('admin', ?)`, [defaultPassword]);
+    });
   }
 });
 

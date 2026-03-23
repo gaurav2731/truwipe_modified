@@ -81,31 +81,26 @@ class OSPartitionDetector {
         const partitions = [];
         
         try {
-            // Use wmic to get logical disks
-            const { stdout } = await exec('wmic logicaldisk get size,filesystem,name /format:csv');
-            const lines = stdout.trim().split('\n');
+            // Use PowerShell to get logical disks (modern replacement for wmic)
+            const cmd = `powershell -Command "Get-CimInstance Win32_LogicalDisk | Select-Object DeviceID, FileSystem, Size | ConvertTo-Json"`;
+            const { stdout } = await exec(cmd);
+            const disks = JSON.parse(stdout);
             
-            // Skip header line
-            for (let i = 1; i < lines.length; i++) {
-                const parts = lines[i].split(',');
-                if (parts.length >= 4) {
-                    const driveLetter = parts[2];
-                    const filesystem = parts[3];
-                    const size = parts[1];
-                    
-                    if (driveLetter && driveLetter.length === 2 && driveLetter[1] === ':') {
-                        partitions.push({
-                            device: `\\\\.\\${driveLetter}`,
-                            mountpoint: `${driveLetter}\\`,
-                            filesystem: filesystem.toLowerCase(),
-                            size: size ? this.formatBytes(parseInt(size)) : 'Unknown',
-                            isOS: false // Will be determined later
-                        });
-                    }
+            const normalizedDisks = Array.isArray(disks) ? disks : [disks];
+            
+            for (const disk of normalizedDisks) {
+                if (disk.DeviceID) {
+                    partitions.push({
+                        device: `\\\\.\\${disk.DeviceID}`,
+                        mountpoint: `${disk.DeviceID}\\`,
+                        filesystem: (disk.FileSystem || 'unknown').toLowerCase(),
+                        size: disk.Size ? this.formatBytes(disk.Size) : 'Unknown',
+                        isOS: false // Will be determined later
+                    });
                 }
             }
         } catch (error) {
-            console.warn('Failed to use wmic, falling back to drive detection:', error.message);
+            console.warn('Failed to use PowerShell for disk detection, falling back to manual drive scan:', error.message);
             // Fallback to basic drive detection
             const drives = ['C:', 'D:', 'E:', 'F:', 'G:', 'H:'];
             for (const drive of drives) {

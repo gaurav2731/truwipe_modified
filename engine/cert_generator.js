@@ -3,7 +3,7 @@
  * Standardizes output to NIST 800-88 Appendix G / IEEE 2883-2022 standards
  */
 
-const { exec } = require('util').promisify(require('child_process'));
+const exec = require('util').promisify(require('child_process').exec);
 const os = require('os');
 const fs = require('fs').promises;
 const path = require('path');
@@ -70,20 +70,18 @@ class CertGenerator {
         if (os.platform() !== 'win32') return {};
 
         try {
-            const cmd = `wmic diskdrive where index=${diskNumber} get model,serialnumber,manufacturer,mediatype /format:csv`;
+            const cmd = `powershell -Command "Get-PhysicalDisk -DeviceNumber ${diskNumber} | Select-Object FriendlyName, SerialNumber, Manufacturer, MediaType | ConvertTo-Json"`;
             const { stdout } = await exec(cmd);
-            const lines = stdout.trim().split('\n');
-            if (lines.length >= 2) {
-                const parts = lines[1].split(',');
-                return {
-                    manufacturer: parts[1],
-                    mediaType: parts[2],
-                    model: parts[3],
-                    serialNumber: parts[4]
-                };
-            }
+            const info = JSON.parse(stdout);
+            
+            return {
+                manufacturer: info.Manufacturer || "Unknown",
+                mediaType: info.MediaType || "Unknown",
+                model: info.FriendlyName || "Unknown",
+                serialNumber: info.SerialNumber || "Unknown"
+            };
         } catch (error) {
-            console.error(`[CertGenerator] Failed to get media info for disk ${diskNumber}:`, error.message);
+            console.error(`[CertGenerator] Failed to get media info for disk ${diskNumber} via PowerShell:`, error.message);
         }
         return {};
     }

@@ -5,163 +5,344 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TrueWipe Admin Panel</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg-dark: #050506;
+            --glass: rgba(12, 12, 14, 0.8);
+            --glass-border: rgba(255, 0, 60, 0.15);
+            --accent-primary: #FF003C;
+            --accent-secondary: #8B0000;
+            --text-primary: #FFFFFF;
+            --text-secondary: #A0A0AB;
+            --shadow-glow: 0 0 30px rgba(255, 0, 60, 0.2);
+        }
+
+        @keyframes meshMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
         body {
-            padding-top: 20px;
-            background-color: #f8f9fa;
-        }
-        .header {
-            background-color: #fff;
-            border-radius: 10px;
+            background: var(--bg-dark);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(255, 0, 60, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(139, 0, 0, 0.08) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            margin: 0;
             padding: 20px;
-            margin-bottom: 20px;
-            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            overflow-x: hidden;
         }
-        .device-card {
-            background-color: #fff;
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 20px;
-            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-            transition: transform 0.2s;
+
+        @keyframes paperUnfold {
+            0% { 
+                clip-path: inset(50% 0 50% 0);
+                transform: scale(0.9) translateY(20px);
+                opacity: 0;
+            }
+            100% { 
+                clip-path: inset(0 0 0 0);
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
         }
-        .device-card:hover {
+
+        @keyframes sideSlideLeft {
+            0% { transform: translateX(-100%); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes sideSlideRight {
+            0% { transform: translateX(100%); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+
+        .protocol-paper {
+            animation: paperUnfold 1.2s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+            position: relative;
+            z-index: 2;
+        }
+
+        .side-decoration {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, transparent, var(--accent-primary), transparent);
+            box-shadow: 0 0 15px var(--accent-primary);
+            z-index: 1;
+        }
+
+        .side-left { left: 30px; animation: sideSlideLeft 1.5s ease-out forwards; }
+        .side-right { right: 30px; animation: sideSlideRight 1.5s ease-out forwards; }
+
+        .cyber-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            transition: all 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        .header-elite {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 50px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 100%);
+            border-bottom: 1px solid var(--glass-border);
+            border-radius: 0 0 40px 40px;
+            position: relative;
+        }
+
+        .elite-bg-glow {
+            position: absolute;
+            top: -50%; left: 50%; transform: translateX(-50%);
+            width: 80%; height: 100%;
+            background: radial-gradient(circle, rgba(255, 0, 60, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .title-elite {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 3.5rem;
+            letter-spacing: -0.04em;
+            background: linear-gradient(180deg, #FFFFFF 0%, #FF003C 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.03);
+            color: var(--text-secondary);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card-elite {
+            padding: 24px;
+            text-align: center;
+            border-radius: 18px;
+            border: 1px solid var(--glass-border);
+            background: rgba(255,255,255,0.01);
+            transition: transform 0.3s;
+        }
+
+        .stat-card-elite:hover {
             transform: translateY(-5px);
-            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 0, 60, 0.4);
+            box-shadow: var(--shadow-glow);
         }
-        .status-online {
-            color: #28a745;
+
+        .stat-val {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin: 10px 0;
+            line-height: 1;
         }
-        .status-offline {
-            color: #dc3545;
+
+        .stat-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--text-secondary);
         }
-        .status-pending {
-            color: #ffc107;
+
+        .device-card-elite {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
-        .job-card {
-            background-color: #fff;
-            border-radius: 10px;
+
+        .btn-elite {
+            background: var(--accent-primary);
+            color: #000;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 700;
+            font-family: 'Outfit';
+            font-size: 0.9rem;
+            transition: all 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+            box-shadow: 0 4px 20px rgba(0, 240, 255, 0.2);
+        }
+
+        .btn-elite:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 30px rgba(255, 0, 60, 0.4);
+            filter: brightness(1.2);
+        }
+
+        .btn-logout {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+            border-radius: 100px;
+            padding: 8px 20px;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            border-color: var(--accent-secondary);
+            color: var(--accent-secondary);
+        }
+
+        .pulse {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+            background: var(--accent-primary);
+            box-shadow: 0 0 10px var(--accent-primary);
+            animation: pulse-animation 2s infinite;
+        }
+
+        @keyframes pulse-animation {
+            0% { transform: scale(0.95); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+            100% { transform: scale(0.95); opacity: 1; }
+        }
+
+        .form-control-elite {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: #fff;
             padding: 15px;
-            margin-bottom: 15px;
-            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            transition: all 0.3s;
         }
-        .progress-bar-custom {
-            height: 20px;
-            border-radius: 10px;
-        }
-        .security-level-badge {
-            font-size: 0.8em;
+
+        .form-control-elite:focus {
+            background: rgba(255,255,255,0.06);
+            border-color: var(--accent-primary);
+            outline: none;
+            box-shadow: 0 0 15px rgba(255, 0, 60, 0.15);
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1 class="text-center">🔥 TrueWipe Advanced Admin Panel</h1>
-            <p class="text-center text-muted">Secure Data Destruction System - Enhanced Edition</p>
+    <div class="side-decoration side-left"></div>
+    <div class="side-decoration side-right"></div>
+    <div class="elite-bg-glow"></div>
+    
+    <div class="protocol-paper">
+        <div class="cyber-container">
+            <div class="header-elite">
+                <h1 class="title-elite">TRUEWIPE <span style="color:var(--accent-secondary)">ELITE</span></h1>
+            <div class="mt-2">
+                <span class="status-badge">Professional Data Destruction • v2.6.0</span>
+            </div>
         </div>
 
         <!-- Login Form -->
-        <div id="loginSection" class="row justify-content-center">
-            <div class="col-md-6">
-                <div class="card">
-                    <div class="card-header">
-                        <h4>Login</h4>
-                    </div>
-                    <div class="card-body">
-                        <form id="loginForm">
-                            <div class="mb-3">
-                                <label for="username" class="form-label">Username</label>
-                                <input type="text" class="form-control" id="username" required>
-                            </div>
-                            <div class="mb-3">
-                                <label for="password" class="form-label">Password</label>
-                                <input type="password" class="form-control" id="password" required>
-                            </div>
-                            <button type="submit" class="btn btn-primary w-100">Login</button>
-                        </form>
-                        <div id="loginError" class="alert alert-danger mt-3 d-none"></div>
-                    </div>
+        <div id="loginSection" class="row justify-content-center align-items-center" style="min-height: 50vh;">
+            <div class="col-md-5">
+                <div class="glass-card">
+                    <h5 class="font-heading text-center mb-4" style="letter-spacing: 0.2em; color: var(--accent-primary);">OPERATOR LOGIN</h5>
+                    <form id="loginForm">
+                        <div class="mb-3">
+                            <label class="stat-label mb-2">Access Identity</label>
+                            <input type="text" class="form-control-elite w-100" id="username" placeholder="Enter UID" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="stat-label mb-2">Secure Key</label>
+                            <input type="password" class="form-control-elite w-100" id="password" placeholder="••••••••" required>
+                        </div>
+                        <button type="submit" class="btn-elite w-100 py-3">AUTHORIZE SYSTEM ACCESS</button>
+                    </form>
+                    <div id="loginError" class="alert alert-danger mt-3 d-none" style="background: rgba(255,46,0,0.1); border: 1px solid var(--accent-secondary); color: var(--accent-secondary); font-size: 0.8rem;"></div>
                 </div>
             </div>
         </div>
 
         <!-- Main Dashboard -->
         <div id="dashboardSection" class="d-none">
-            <div class="row mb-4">
-                <div class="col-md-12">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h2>Welcome, <span id="userName"></span></h2>
-                        <button id="logoutBtn" class="btn btn-outline-secondary">Logout</button>
-                    </div>
+            <div class="d-flex justify-content-between align-items-end mb-5">
+                <div>
+                    <h2 class="font-heading mb-0">NETWORK <span style="color:var(--text-secondary)">STATUS</span></h2>
+                    <small style="color:var(--text-secondary); text-transform: uppercase; letter-spacing: 0.1em;">ACTIVE OPERATOR: <span id="userName" style="color:var(--accent-primary)"></span></small>
                 </div>
+                <button id="logoutBtn" class="btn-logout">TERMINATE SESSION</button>
             </div>
 
             <!-- Stats Cards -->
-            <div class="row mb-4">
-                <div class="col-md-3">
-                    <div class="card text-white bg-primary">
-                        <div class="card-body">
-                            <h5 class="card-title">Total Devices</h5>
-                            <h2 id="totalDevices">0</h2>
-                        </div>
-                    </div>
+            <div class="stats-grid">
+                <div class="stat-card-elite">
+                    <div class="stat-label">Total Nodes</div>
+                    <div id="totalDevices" class="stat-val" style="color:var(--accent-primary)">0</div>
+                    <div class="status-badge" style="font-size: 0.6rem; padding: 2px 8px;">Managed</div>
                 </div>
-                <div class="col-md-3">
-                    <div class="card text-white bg-success">
-                        <div class="card-body">
-                            <h5 class="card-title">Online Devices</h5>
-                            <h2 id="onlineDevices">0</h2>
-                        </div>
-                    </div>
+                <div class="stat-card-elite">
+                    <div class="stat-label">Online Signal</div>
+                    <div id="onlineDevices" class="stat-val" style="color:#00FFB2">0</div>
+                    <div class="status-badge" style="font-size: 0.6rem; padding: 2px 8px; color: #00FFB2; border-color: rgba(0,255,178,0.2);">Active</div>
                 </div>
-                <div class="col-md-3">
-                    <div class="card text-white bg-warning">
-                        <div class="card-body">
-                            <h5 class="card-title">Active Wipes</h5>
-                            <h2 id="activeWipes">0</h2>
-                        </div>
-                    </div>
+                <div class="stat-card-elite">
+                    <div class="stat-label">Active Wipes</div>
+                    <div id="activeWipes" class="stat-val" style="color:var(--accent-secondary)">0</div>
+                    <div class="status-badge" style="font-size: 0.6rem; padding: 2px 8px; color: var(--accent-secondary); border-color: rgba(255,46,0,0.2);">Critical</div>
                 </div>
-                <div class="col-md-3">
-                    <div class="card text-white bg-info">
-                        <div class="card-body">
-                            <h5 class="card-title">Compliance Reports</h5>
-                            <h2 id="complianceReports">0</h2>
-                        </div>
-                    </div>
+                <div class="stat-card-elite">
+                    <div class="stat-label">Compliance Certs</div>
+                    <div id="complianceReports" class="stat-val" style="color:#A4A4AB">0</div>
+                    <div class="status-badge" style="font-size: 0.6rem; padding: 2px 8px;">Verified</div>
                 </div>
             </div>
 
             <!-- Devices Section -->
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h3>Registered Devices</h3>
-                        <button id="refreshDevicesBtn" class="btn btn-outline-primary">Refresh</button>
-                    </div>
-                    <div id="devicesContainer">
-                        <!-- Device cards will be loaded here -->
-                        <div class="text-center py-5">
-                            <div class="spinner-border" role="status">
-                                <span class="visually-hidden">Loading...</span>
-                            </div>
-                        </div>
+            <div class="glass-card mb-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="font-heading mb-0" style="font-size: 1.2rem; letter-spacing: 0.1em;">SECURE NETWORK NODES</h3>
+                    <button id="refreshDevicesBtn" class="btn-logout" style="border-radius: 8px;">REFRESH COMMS</button>
+                </div>
+                <div id="devicesContainer">
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-info" role="status"></div>
                     </div>
                 </div>
             </div>
 
             <!-- Recent Jobs Section -->
-            <div class="row mt-5">
-                <div class="col-md-12">
-                    <h3>Recent Wipe Jobs</h3>
-                    <div id="jobsContainer">
-                        <!-- Job cards will be loaded here -->
-                        <div class="text-center py-5">
-                            <div class="spinner-border" role="status">
-                                <span class="visually-hidden">Loading...</span>
-                            </div>
-                        </div>
+            <div class="glass-card">
+                <h3 class="font-heading mb-4" style="font-size: 1.2rem; letter-spacing: 0.1em;">DESTRUCTION PROTOCOL LOGS</h3>
+                <div id="jobsContainer">
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-danger" role="status"></div>
                     </div>
                 </div>
             </div>
@@ -271,6 +452,18 @@
         const confirmWipeBtn = document.getElementById('confirmWipeBtn');
         const downloadReportBtn = document.getElementById('downloadReportBtn');
 
+        // Socket.io listeners
+        socket.on('devices_updated', () => {
+            console.log('Devices updated, refreshing...');
+            loadDevices();
+        });
+
+        socket.on('job_status_updated', (data) => {
+            console.log('Job status updated:', data);
+            loadJobs();
+            loadDevices(); // Status might have changed
+        });
+
         // Check if user is already logged in
         if (authToken) {
             showDashboard();
@@ -379,35 +572,41 @@
         // Render devices
         function renderDevices(devices) {
             if (devices.length === 0) {
-                devicesContainer.innerHTML = '<div class="alert alert-info">No devices registered yet</div>';
+                devicesContainer.innerHTML = '<div class="alert alert-info">No devices registered in the secure network.</div>';
                 return;
             }
             
-            let html = '';
+            let html = '<div class="row">';
             devices.forEach(device => {
                 const statusClass = device.status === 'online' ? 'status-online' : 'status-offline';
-                const statusText = device.status === 'online' ? 'Online' : 'Offline';
+                const statusText = device.status === 'online' ? 'SECURE NODE' : 'DISCONNECTED';
                 
                 html += `
-                <div class="device-card">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <h4>${device.name}</h4>
-                            <p class="text-muted mb-1">IP: ${device.ip_address}</p>
-                            <p class="mb-1"><span class="${statusClass}">●</span> ${statusText}</p>
-                            <small class="text-muted">Last seen: ${new Date(device.last_seen).toLocaleString()}</small>
-                        </div>
-                        <div>
-                            ${device.status === 'online' ? 
-                                `<button class="btn btn-danger" onclick="showWipeConfirmation('${device.id}', '${device.name}')">Advanced Wipe</button>` : 
-                                `<button class="btn btn-secondary" disabled>Device Offline</button>`
-                            }
+                <div class="col-md-6 mb-4">
+                    <div class="device-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h5 class="font-heading mb-1">${device.name}</h5>
+                                <code style="color:var(--text-muted); font-size: 0.8rem;">IDENT: ${device.ip_address}</code>
+                                <div class="mt-3">
+                                    <span class="${statusClass}" style="font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05rem;">● ${statusText}</span>
+                                </div>
+                                <div class="mt-2">
+                                    <small style="color:var(--text-muted); font-size: 0.7rem;">Last Handshake: ${new Date(device.last_seen).toLocaleTimeString()}</small>
+                                </div>
+                            </div>
+                            <div>
+                                ${device.status === 'online' ? 
+                                    `<button class="btn btn-sm btn-danger" onclick="showWipeConfirmation('${device.id}', '${device.name}')">INITIATE WIPE</button>` : 
+                                    `<button class="btn btn-sm btn-secondary" style="background:#202022; border:none; opacity: 0.5;" disabled>OFFLINE</button>`
+                                }
+                            </div>
                         </div>
                     </div>
                 </div>
                 `;
             });
-            
+            html += '</div>';
             devicesContainer.innerHTML = html;
         }
 
@@ -441,37 +640,35 @@
         // Render jobs
         function renderJobs(jobs) {
             if (jobs.length === 0) {
-                jobsContainer.innerHTML = '<div class="alert alert-info">No wipe jobs yet</div>';
+                jobsContainer.innerHTML = '<div class="alert alert-info">No active destruction logs.</div>';
                 return;
             }
             
             let html = '';
-            jobs.slice(0, 5).forEach(job => { // Show only last 5 jobs
-                const startTime = job.started_at ? new Date(job.started_at).toLocaleString() : 'Not started';
-                const endTime = job.completed_at ? new Date(job.completed_at).toLocaleString() : 'Not completed';
-                
-                // Parse method and verification level
+            jobs.slice(0, 5).forEach(job => {
+                const startTime = job.started_at ? new Date(job.started_at).toLocaleTimeString() : '---';
                 const [method, verification] = job.method ? job.method.split('|') : ['Unknown', 'Unknown'];
                 
                 html += `
-                <div class="job-card">
-                    <div class="d-flex justify-content-between">
+                <div class="device-card mb-3" style="padding: 16px;">
+                    <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h5>Wipe Job for ${job.device_name}</h5>
-                            <p class="mb-1">Method: ${method}</p>
-                            <p class="mb-1">Verification: ${verification}</p>
-                            <p class="mb-1">Status: <span class="badge bg-${getStatusColor(job.status)}">${job.status}</span></p>
+                            <span class="badge" style="background:rgba(255,255,255,0.05); color:var(--text-muted); font-weight: 400;">JOB #${job.id}</span>
+                            <span class="ms-2 font-heading" style="font-size: 0.9rem;">${job.device_name}</span>
                         </div>
-                        <div class="text-end">
-                            <small class="text-muted">Started: ${startTime}</small><br>
-                            <small class="text-muted">Completed: ${endTime}</small><br>
+                        <div class="d-flex align-items-center">
+                            <span class="badge bg-${getStatusColor(job.status)} me-3" style="font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.05rem;">${job.status}</span>
+                            <small style="color:var(--text-muted); font-size: 0.7rem;">${startTime}</small>
                             ${job.status === 'completed' ? 
-                                `<button class="btn btn-sm btn-outline-primary mt-2" onclick="showReport('${job.id}')">View Report</button>` : 
+                                `<button class="btn btn-sm btn-link p-0 ms-3" style="color:var(--accent-blue); text-decoration: none; font-size: 0.7rem; font-weight: 600;" onclick="showReport('${job.id}')">VIEW CERT</button>` : 
                                 ''
                             }
                         </div>
                     </div>
-                    ${job.result ? `<div class="mt-2"><small>Result: ${JSON.parse(job.result).message || 'N/A'}</small></div>` : ''}
+                    <div class="mt-2 d-flex gap-3">
+                        <small style="color:var(--text-muted); font-size: 0.7rem;"><span style="color:rgba(255,255,255,0.2)">METHOD:</span> ${method.toUpperCase()}</small>
+                        <small style="color:var(--text-muted); font-size: 0.7rem;"><span style="color:rgba(255,255,255,0.2)">LEVEL:</span> ${verification.toUpperCase()}</small>
+                    </div>
                 </div>
                 `;
             });
@@ -610,5 +807,6 @@
         window.showWipeConfirmation = showWipeConfirmation;
         window.showReport = showReport;
     </script>
+    </div>
 </body>
 </html>

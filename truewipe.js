@@ -9,6 +9,7 @@ const DataVerifier = require('./engine/verifier');
 const VolumeManager = require('./engine/volume_manager');
 const HardwareSanitizer = require('./engine/hardware_sanitize');
 const CertGenerator = require('./engine/cert_generator');
+const TrustEngine = require('./engine/trust_engine');
 
 class TrueWipe {
     constructor() {
@@ -18,6 +19,7 @@ class TrueWipe {
         this.volumeManager = new VolumeManager();
         this.hardwareSanitizer = new HardwareSanitizer();
         this.certGenerator = new CertGenerator();
+        this.trustEngine = new TrustEngine();
     }
 
     /**
@@ -29,16 +31,25 @@ class TrueWipe {
         try {
             console.log(`[TrueWipe] Starting professional wipe process: ${method}`);
 
+            // Step 0: Self-Integrity Verification
+            if (progressCallback) progressCallback({ step: 0, totalSteps: 6, message: 'Verifying tool integrity...' });
+            const integrity = await this.trustEngine.initialize();
+            if (integrity.isTampered) {
+                console.warn('[TrueWipe] WARNING: Integrity check failed. Tool may have been modified.');
+            } else {
+                console.log('[TrueWipe] Tool integrity verified. Seal: SECURED');
+            }
+
             // Step 1: Detect and Protect OS (Absolute OS Protection)
             if (progressCallback) progressCallback({ step: 1, totalSteps: 6, message: 'Initializing Deep OS Protection (DOP)' });
             await this.partitionDetector.initializeSystemProtection();
-            
+
             const partitions = await this.partitionDetector.detectPartitions();
             const osPartitions = await this.partitionDetector.identifyOSPartitions(partitions);
-            
+
             // Step 2: Identification of non-system targets
             const targetPartitions = partitions.filter(p => !p.isOS);
-            
+
             if (targetPartitions.length === 0) {
                 throw new Error("ABORTED: No non-system partitions found. TrueWipe is protecting your OS at all costs.");
             }
@@ -61,13 +72,13 @@ class TrueWipe {
             const certificates = [];
             for (let i = 0; i < targetPartitions.length; i++) {
                 const partition = targetPartitions[i];
-                if (progressCallback) progressCallback({ step: 3, totalSteps: 6, message: `Sanitizing ${partition.device}`, progress: (i/targetPartitions.length)*100 });
+                if (progressCallback) progressCallback({ step: 3, totalSteps: 6, message: `Sanitizing ${partition.device}`, progress: (i / targetPartitions.length) * 100 });
 
                 if (method === 'crypto-erase' || method === 'block-erase') {
                     // Try hardware sanitize (NIST Purge)
                     const diskNumMatch = partition.device.match(/PHYSICALDRIVE(\d+)/i);
                     const diskNum = diskNumMatch ? parseInt(diskNumMatch[1]) : 0;
-                    
+
                     await this.hardwareSanitizer.identifyCapabilities(diskNum);
                     await this.hardwareSanitizer.executeSanitize(diskNum, method);
                 } else {
@@ -89,7 +100,7 @@ class TrueWipe {
                 if (progressCallback) progressCallback({ step: 5, totalSteps: 6, message: `Generating certificate for ${partition.device}` });
                 const diskNumMatch = partition.device.match(/PHYSICALDRIVE(\d+)/i);
                 const diskNum = diskNumMatch ? parseInt(diskNumMatch[1]) : 0;
-                
+
                 const certResult = await this.certGenerator.createCertificate({
                     diskNumber: diskNum,
                     method: method,
@@ -124,7 +135,7 @@ class TrueWipe {
         await this.partitionDetector.initializeSystemProtection();
         const partitions = await this.partitionDetector.detectPartitions();
         const osPartitions = await this.partitionDetector.identifyOSPartitions(partitions);
-        
+
         return {
             totalPartitions: partitions.length,
             osPartitions: osPartitions.length,

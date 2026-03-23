@@ -3,7 +3,7 @@
  * Handles volume locking and offlining to prevent "Device Busy" errors
  */
 
-const { exec } = require('util').promisify(require('child_process'));
+const exec = require('util').promisify(require('child_process').exec);
 const os = require('os');
 const fs = require('fs').promises;
 const path = require('path');

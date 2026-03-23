@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrueWipe | Local Node</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050506;
+            --accent: #FF003C;
+            --glass: rgba(12, 12, 14, 0.85);
+            --border: rgba(255, 0, 60, 0.2);
+        }
+
+        body {
+            background-color: var(--bg);
+            background-image: radial-gradient(circle at center, rgba(255, 0, 60, 0.08) 0%, transparent 70%);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        @keyframes paperUnfold {
+            0% { 
+                clip-path: inset(50% 0 50% 0);
+                transform: scale(0.9) translateY(20px);
+                opacity: 0;
+            }
+            100% { 
+                clip-path: inset(0 0 0 0);
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .side-decoration {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, transparent, var(--accent), transparent);
+            box-shadow: 0 0 15px var(--accent);
+            z-index: 1;
+        }
+
+        .side-left { left: 30px; animation: sideSlideLeft 1.2s ease-out forwards; }
+        .side-right { right: 30px; animation: sideSlideRight 1.2s ease-out forwards; }
+
+        @keyframes sideSlideLeft {
+            0% { transform: translateX(-50px); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes sideSlideRight {
+            0% { transform: translateX(50px); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
+        }
+
+        .client-terminal {
+            width: 90%;
+            max-width: 600px;
+            background: var(--glass);
+            backdrop-filter: blur(30px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 50px;
+            text-align: center;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+            position: relative;
+            animation: paperUnfold 1s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+            z-index: 2;
+        }
+
+        .client-terminal::before {
+            content: '';
+            position: absolute;
+            top: -2px; left: -2px; right: -2px; bottom: -2px;
+            background: linear-gradient(45deg, var(--accent), transparent, var(--accent));
+            border-radius: 26px;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        .pulse-core {
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, rgba(255, 0, 60, 0.2) 0%, transparent 70%);
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(255, 0, 60, 0.4); transform: scale(1); }
+            70% { box-shadow: 0 0 0 20px rgba(255, 0, 60, 0); transform: scale(1.05); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 0, 60, 0); transform: scale(1); }
+        }
+
+        .status-text {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2rem;
+            letter-spacing: 0.1em;
+            margin-bottom: 5px;
+        }
+
+        .node-id {
+            color: var(--accent);
+            font-family: monospace;
+            font-size: 0.9rem;
+            background: rgba(255, 0, 60, 0.1);
+            padding: 5px 15px;
+            border-radius: 100px;
+            border: 1px solid rgba(255, 0, 60, 0.2);
+        }
+
+        .connection-info {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            color: #8E8E93;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .available-tag {
+            background: var(--accent);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-weight: 800;
+            font-size: 0.7rem;
+            margin-top: 15px;
+            display: inline-block;
+            box-shadow: 0 0 10px rgba(255, 0, 60, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="side-decoration side-left"></div>
+    <div class="side-decoration side-right"></div>
+    <div class="client-terminal">
+        <div class="pulse-core">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+        </div>
+        <h1 class="status-text">NODE <span style="color:var(--accent)">READY</span></h1>
+        <p style="color: #A0A0AB; font-size: 0.9rem;">Available to serve under Admin Control</p>
+        <div class="node-id" id="nodeIp">IDENTIFYING NODE...</div>
+        
+        <div class="connection-info">
+            <span id="connectionStatus">● SEARCHING FOR ADMIN...</span>
+        </div>
+        
+        <div class="available-tag">STANDBY MODE</div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const nodeId = "NODE_" + Math.random().toString(36).substr(2, 6).toUpperCase();
+        
+        document.getElementById('nodeIp').textContent = nodeId;
+        
+        // Register device with server
+        socket.on('connect', () => {
+            console.log('Connected to server');
+            socket.emit('register_device', {
+                name: nodeId,
+                ipAddress: '127.0.0.1', // Simulated IP
+                macAddress: '00:1A:2B:3C:4D:5E' // Simulated MAC
+            });
+        });
+
+        socket.on('registered', (data) => {
+            console.log('Registered with ID:', data.deviceId);
+            const statusEl = document.getElementById('connectionStatus');
+            statusEl.textContent = "● CONNECTED TO ELITE ADMIN";
+            statusEl.style.color = "var(--accent)";
+            statusEl.style.textShadow = "0 0 10px var(--accent)";
+        });
+
+        socket.on('disconnect', () => {
+            const statusEl = document.getElementById('connectionStatus');
+            statusEl.textContent = "● SEARCHING FOR ADMIN...";
+            statusEl.style.color = "#8E8E93";
+            statusEl.style.textShadow = "none";
+        });
+
+        // Handle wipe command
+        socket.on('wipe_command', (data) => {
+            console.log('Received wipe command:', data);
+            document.querySelector('.status-text').innerHTML = 'WIPE <span style="color:var(--accent)">IN PROGRESS</span>';
+            document.querySelector('.available-tag').textContent = 'PROTOCOL ACTIVE';
+            document.querySelector('.available-tag').style.background = '#fff';
+            document.querySelector('.available-tag').style.color = '#000';
+            
+            // Simulate progress update
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 5;
+                socket.emit('job_status_update', {
+                    jobId: data.jobId,
+                    status: 'in-progress',
+                    progress: progress
+                });
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    socket.emit('job_status_update', {
+                        jobId: data.jobId,
+                        status: 'completed',
+                        result: { message: 'Data destruction finalized successfully', confidence: 0.999 }
+                    });
+                    document.querySelector('.status-text').innerHTML = 'NODE <span style="color:var(--accent)">SECURED</span>';
+                    document.querySelector('.available-tag').textContent = 'WIPE COMPLETE';
+                }
+            }, 500);
+        });
+    </script>
+</body>
+</html>
