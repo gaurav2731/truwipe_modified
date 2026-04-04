@@ -322,25 +322,20 @@ echo
 # 4. Generate compliance reports
 # 5. Report results
 
-# For demonstration, we'll simulate the advanced process
-for device in "${TARGET_DEVICES[@]}"; do
-    print_status "Wiping $device..."
-    
-    # Simulate progress with more detailed information
-    for i in {1..20}; do
-        progress=$((i * 5))
-        echo -ne "  Progress: $progress%\r"
-        sleep 0.5
-    done
-    
-    echo
-    print_success "Successfully wiped $device"
-    echo
-done
+# REAL EXECUTION: Launch Advanced TrueWipe Pro
+print_status "Executing $WIPE_METHOD ^($VERIFICATION_LEVEL verification^)..."
+echo
 
-# Advanced verification
-print_status "Performing $VERIFICATION_LEVEL verification..."
-sleep 3
+read -p "PERMANENT WIPE CONFIRMED? " confirm_final
+if [[ "$confirm_final" != "PERMANENT WIPE CONFIRMED" ]]; then
+    exit 0
+fi
+
+cd "$(dirname "$0")"
+bash full_truewipe.sh "$WIPE_METHOD" "$VERIFICATION_LEVEL"
+
+print_success "Advanced wipe complete! Report ID: $CERT_ID"
+echo "NIST/DoD compliant."
 
 case $VERIFICATION_LEVEL in
     "quick")

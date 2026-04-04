@@ -190,38 +190,28 @@ echo
 # 3. Verify completion
 # 4. Report results
 
-# For demonstration, we'll simulate the process
-for device in "${TARGET_DEVICES[@]}"; do
-    print_status "Wiping $device..."
-    
-    # Simulate progress
-    for i in {1..10}; do
-        echo -ne "  Progress: $((i * 10))%\r"
-        sleep 1
-    done
-    
-    echo
-    print_success "Successfully wiped $device"
-    echo
-done
-
-# Verification
-print_status "Verifying wipe completion..."
-sleep 2
-print_success "Verification completed - all data destroyed"
-
+# REAL EXECUTION: Launch TrueWipe Pro Engine
+print_status "Launching TrueWipe Pro - REAL wipe with $WIPE_METHOD..."
 echo
-print_success "🔥 Data destruction complete! 🔥"
-print_status "The system can now be rebooted safely"
-print_status "Only the OS partition remains intact"
 
-echo
-read -p "Press Enter to reboot or 'q' to quit: " reboot_choice
+# Final safety confirm
+read -p "Type 'PERMANENT WIPE CONFIRMED': " final_confirm
+if [[ "$final_confirm" != "PERMANENT WIPE CONFIRMED" ]]; then
+    print_status "Cancelled - Safe"
+    exit 0
+fi
 
+# Run real engine
+cd "$(dirname "$0")"
+bash full_truewipe.sh "$WIPE_METHOD"
+
+print_success "Engine execution complete!"
+echo "Certificates and logs available."
+
+read -p $'Press Enter to reboot or \\'q\\' to quit: ' reboot_choice
 if [[ $reboot_choice != "q" ]]; then
-    print_status "Rebooting system..."
-    sleep 3
+    print_status "Rebooting..."
     reboot
 else
-    print_status "System shutdown complete"
+    print_status "Power off safe"
 fi
